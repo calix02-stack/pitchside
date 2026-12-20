@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pitchside Scores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e2419;--card:#163323;--line:#25503a;--chalk:#f1f4ec;--mute:#93b09f;--live:#ff5a3c;--gold:#efd468}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--chalk);font:400 16px/1.4 Barlow,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto}
+header{padding:18px 16px 8px;display:flex;justify-content:space-between;align-items:baseline}
+h1{font:700 32px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}
+#stamp{display:block;color:var(--mute);font-size:13px;padding:0 16px 4px}
+.cbtn,.btn{background:var(--gold);color:#1a1a0a;border:0;border-radius:8px;padding:8px 13px;font:700 15px Barlow,sans-serif;cursor:pointer}
+.btn{background:none;color:var(--chalk);border:1px solid var(--line)}
+.m .cbtn{grid-column:1/-1;margin-top:6px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);border:1px solid var(--line);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.panel h3{font:700 22px "Barlow Condensed",sans-serif}
+.x{background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer;padding:4px 8px}
+.in{background:var(--card);border:1px solid var(--line);color:var(--chalk);border-radius:8px;padding:9px;font:600 16px Barlow,sans-serif;width:100%;min-width:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g2 label,.g2 .lbl{font-size:13px;color:var(--mute)}
+.nb{display:flex;gap:5px;margin-top:3px}
+.nbtn{flex:1;background:none;border:1px solid var(--line);color:var(--chalk);border-radius:8px;padding:9px 0;font:700 16px Barlow,sans-serif;cursor:pointer}
+.nbtn[aria-pressed=true]{background:var(--gold);color:#1a1a0a;border-color:var(--gold)}
+.pick{background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.ph2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.ph2{align-items:center}
+.sin{display:flex;align-items:center;gap:6px}
+.sc2{width:58px;text-align:center;font:700 22px "Barlow Condensed",sans-serif;padding:6px}
+.mm{color:#ffb4a3;font-size:13px;margin-bottom:6px}.mm:empty{display:none}
+.lk{color:var(--mute);font-size:13px}
+.pg{display:grid;grid-template-columns:1.2fr 1fr 1.3fr;gap:8px;align-items:end}
+.pg small{display:block;color:var(--mute);font-size:12px;margin-bottom:3px}
+.pg b{font:700 21px "Barlow Condensed",sans-serif}
+.win{color:var(--gold)}.lose{color:#ffb4a3}
+.flag{border-left:5px solid var(--live);background:rgba(255,90,60,.16);border-radius:8px;padding:11px 12px;margin:12px 0;font-size:15px}
+.flag b{display:block;font:700 19px "Barlow Condensed",sans-serif;margin-bottom:3px}
+.flag.ok{border-color:var(--gold);background:rgba(239,212,104,.14)}
+.sp{display:grid;grid-template-columns:1fr 14px 1fr;gap:4px;align-items:center;text-align:center}
+.hint{color:var(--mute);font-size:13px;margin:10px 0}
+.row{display:grid;grid-template-columns:48px 12px 48px 1fr 34px;gap:6px;align-items:center;margin-bottom:6px;text-align:center}
+.acts{display:flex;gap:8px;margin:10px 0}
+.rl{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.rl>b{grid-column:1/-1}.rl small{display:block;color:var(--mute);font:400 12px Barlow,sans-serif}
+.how{margin-top:10px;color:var(--mute);font-size:14px}.how summary{cursor:pointer;color:var(--chalk);margin-bottom:6px}.how p{margin-bottom:6px}
+.rl b{font:700 18px "Barlow Condensed",sans-serif}
+.sum{margin-top:12px;font-size:15px}.sum p{margin-bottom:8px}
+.good{color:var(--gold)}.warn{color:#ffb4a3}
+.bar{position:sticky;top:0;background:var(--bg);z-index:5;padding-top:6px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;padding:0 16px}
+.tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:700 19px "Barlow Condensed",sans-serif;padding:10px 0 8px;cursor:pointer}
+.tab[aria-selected=true]{color:var(--chalk);border-color:var(--gold)}
+.badge{background:var(--live);color:#fff;border-radius:9px;font-size:13px;padding:1px 6px;margin-left:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:none;border:1px solid var(--line);color:var(--chalk);border-radius:999px;padding:5px 13px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--chalk);color:var(--bg);border-color:var(--chalk)}
+main{padding:6px 16px 40px}
+.grp{margin-top:18px}
+.grp h2{font:700 20px "Barlow Condensed",sans-serif;border-left:4px solid var(--gold);padding-left:8px;margin-bottom:8px}
+.m{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:8px;background:var(--card);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.st{font:700 17px "Barlow Condensed",sans-serif;color:var(--mute);line-height:1.15}
+.st small{display:block;font:400 12px Barlow,sans-serif}
+.st.live{color:var(--live)}
+.st.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:5px;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.st.live::before{animation:none}}
+.tm div,.sc div{line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc{text-align:right;font:700 20px "Barlow Condensed",sans-serif}
+.sc.on{color:var(--gold)}
+.gl{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-size:14px;color:var(--mute)}.gl div{line-height:1.5}.gl .away{text-align:right}
+.msg{text-align:center;color:var(--mute);padding:48px 16px}
+.msg b{display:block;color:var(--chalk);font:700 20px "Barlow Condensed",sans-serif;margin-bottom:4px}
+.note{color:var(--mute);font-size:12px;text-align:center;padding:0 16px 24px}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Pitchside</h1><button class="cbtn" data-calc="">Calculator</button></header>
+  <span id="stamp"></span>
+  <div class="bar">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <main id="list" aria-live="polite"></main>
+  <p class="note">Scores are for information only. Bet responsibly.</p>
+</div>
+
+<div class="sheet" id="calc" hidden></div>
+
+<script>
+/* ---------- SETTINGS ----------
+   API_URL: the address of your small proxy (it holds your football-data.org key).
+   Leave it empty to see sample matches. Never paste your API key in this file. */
+const CONFIG = { API_URL: "https://pitchside.muyiwaoladimeji0.workers.dev", REFRESH_MS: 60000 };
+
+/* code = football-data.org competition code. MLS is not on football-data.org (needs another API). */
+const LEAGUES = [
+  {code:"PL",  name:"Premier League"},
+  {code:"PD",  name:"La Liga"},
+  {code:"SA",  name:"Serie A"},
+  {code:"BL1", name:"Bundesliga"},
+  {code:"FL1", name:"Ligue 1"},
+  {code:"DED", name:"Eredivisie"},
+  {code:"PPL", name:"Primeira Liga"},
+  {code:"BSA", name:"Brasileirão"},
+  {code:"MLS", name:"MLS"},
+  {code:"CL",  name:"Champions League"},
+  {code:"EL",  name:"Europa League"},
+  {code:"WC",  name:"World Cup"},
+  {code:"EC",  name:"Euros"}
+];
+const TABS = [{id:"live",label:"Live"},{id:"up",label:"Upcoming"},{id:"res",label:"Results"}];
+const nameOf = c => (LEAGUES.find(l => l.code === c) || {}).name || c;
+
+let state = {tab:"live", league:"ALL", matches:[], usingSample:false, error:""};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+/* ---------- DATA ---------- */
+function category(status){
+  if (status === "IN_PLAY" || status === "PAUSED") return "live";
+  if (status === "FINISHED" || status === "AWARDED") return "res";
+  return "up";
+}
+
+function sampleMatches(){
+  const t = (m, c, h, a, hs, as, st, min) => ({
+    id: h + a, league: c, home: h, away: a, hs, as, status: st, minute: min,
+    kickoff: new Date(Date.now() + m * 60000).toISOString()
+  });
+  return [
+    t(-67,"PL","Arsenal","Chelsea",2,1,"IN_PLAY",67),
+    t(-30,"PL","Liverpool","Brighton",0,0,"IN_PLAY",30),
+    t(-52,"PD","Barcelona","Sevilla",1,1,"PAUSED",45),
+    t(-80,"SA","Inter","Napoli",1,0,"IN_PLAY",80),
+    t(-20,"CL","Real Madrid","Bayern",0,1,"IN_PLAY",20),
+    t(95,"BL1","Dortmund","Leipzig",null,null,"TIMED"),
+    t(180,"FL1","PSG","Lyon",null,null,"TIMED"),
+    t(1500,"DED","Ajax","PSV",null,null,"TIMED"),
+    t(1700,"PPL","Benfica","Porto",null,null,"TIMED"),
+    t(2900,"BSA","Flamengo","Palmeiras",null,null,"TIMED"),
+    t(-1500,"PL","Man City","Spurs",3,1,"FINISHED"),
+    t(-1600,"PD","Atlético","Valencia",2,0,"FINISHED"),
+    t(-1700,"SA","Juventus","Roma",1,1,"FINISHED"),
+    t(-2900,"EL","Roma","Ajax",2,2,"FINISHED")
+  ];
+}
+
+const fromApi = m => m; // the Worker already sends clean match data
+
+const ymd = d => d.toISOString().slice(0,10);
+
+async function load(){
+  if (!CONFIG.API_URL){
+    state.matches = sampleMatches(); state.usingSample = true;
+  } else {
+    try{
+      const url = CONFIG.API_URL.replace(/\/$/,"") + "/matches";
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("The scores server replied with " + r.status);
+      const data = await r.json();
+      if (data.error) throw new Error("The scores server said: " + data.error);
+      state.matches = (data.matches || []).map(fromApi);
+      state.liveAt = data.liveAt;
+      state.usingSample = false; state.error = "";
+    } catch(e){
+      state.error = e.message || "Could not load scores.";
+    }
+  }
+  $("stamp").textContent = state.usingSample ? "Sample data" :
+    "Scores as of " + (state.liveAt ? new Date(state.liveAt) : new Date()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  render();
+}
+
+/* ---------- RENDER ---------- */
+function statusCell(m){
+  const k = category(m.status), d = new Date(m.kickoff);
+  const hm = d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  const day = d.toLocaleDateString([], {weekday:"short", day:"numeric", month:"short"});
+  if (k === "live") return '<div class="st live">' + (m.status === "PAUSED" ? "HT" : (m.minute ? m.minute + "'" : "Live")) + '</div>';
+  if (k === "res") return '<div class="st">FT<small>' + esc(day) + '</small></div>';
+  const odd = (m.status !== "SCHEDULED" && m.status !== "TIMED") ? m.status.toLowerCase() : "";
+  return '<div class="st">' + hm + '<small>' + esc(odd || day) + '</small></div>';
+}
+
+function goalsHtml(m){
+  if (!m.goals || !m.goals.length) return "";
+  return '<div class="gl">' + m.goals.map(g =>
+    '<div class="' + g.side + '">\u26BD ' + esc(g.min) + ' ' + esc(g.player) +
+    (g.note ? ' (' + g.note + ')' : '') + '</div>').join("") + '</div>';
+}
+
+function matchRow(m){
+  const k = category(m.status), has = m.hs != null;
+  return '<div class="m">' + statusCell(m) +
+    '<div class="tm"><div>' + esc(m.home) + '</div><div>' + esc(m.away) + '</div></div>' +
+    '<div class="sc' + (k === "live" ? " on" : "") + '"><div>' + (has ? m.hs : "") + '</div><div>' + (has ? m.as : "") + '</div></div>' + goalsHtml(m) + (k === "live" ? '<button class="cbtn" data-calc="' + esc(m.id) + '">Split my stake</button>' : '') + '</div>';
+}
+
+function render(){
+  const counts = {live:0, up:0, res:0};
+  state.matches.forEach(m => { if (state.league === "ALL" || m.league === state.league) counts[category(m.status)]++; });
+
+  $("tabs").innerHTML = TABS.map(t =>
+    '<button class="tab" role="tab" data-tab="' + t.id + '" aria-selected="' + (state.tab === t.id) + '">' + t.label +
+    (t.id === "live" && counts.live ? '<span class="badge">' + counts.live + '</span>' : '') + '</button>').join("");
+
+  $("chips").innerHTML = [{code:"ALL",name:"All leagues"}].concat(LEAGUES).map(l =>
+    '<button class="chip" data-league="' + l.code + '" aria-pressed="' + (state.league === l.code) + '">' + esc(l.name) + '</button>').join("");
+
+  if (state.error && !state.matches.length){
+    $("list").innerHTML = '<div class="msg"><b>Scores did not load</b>' + esc(state.error) + '. Check API_URL in index.html, then reload.</div>';
+    return;
+  }
+
+  let rows = state.matches.filter(m => category(m.status) === state.tab && (state.league === "ALL" || m.league === state.league));
+  rows.sort((a,b) => state.tab === "res" ? new Date(b.kickoff) - new Date(a.kickoff) : new Date(a.kickoff) - new Date(b.kickoff));
+
+  if (!rows.length){
+    const empty = {live:["No live matches right now","Check Upcoming for what is next."],
+                   up:["No upcoming matches","Try another league or check back later."],
+                   res:["No recent results","Results from the last 2 days show here."]}[state.tab];
+    $("list").innerHTML = '<div class="msg"><b>' + empty[0] + '</b>' + empty[1] + '</div>';
+    return;
+  }
+
+  const groups = {};
+  rows.forEach(m => (groups[m.league] = groups[m.league] || []).push(m));
+  const order = LEAGUES.map(l => l.code).filter(c => groups[c]).concat(Object.keys(groups).filter(c => !LEAGUES.some(l => l.code === c)));
+  $("list").innerHTML = order.map(c =>
+    '<section class="grp"><h2>' + esc(nameOf(c)) + '</h2>' + groups[c].map(matchRow).join("") + '</section>').join("");
+}
+
+/* ---------- SCORE PICKER + STAKE SPLITTER (dutching) ---------- */
+let calc = null;
+const num = v => parseFloat(String(v).replace(",", "."));
+const money = n => "\u20A6" + Math.round(n).toLocaleString();
+
+function poisson(l, k){ let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; }
+function lam(c){ const min = Math.min(Math.max(parseInt(c.min,10) || 0, 0), 120); return 1.35 * Math.max(0.03, (90 - min) / 90); }
+function probOf(c, h, a){
+  const i = h - (parseInt(c.hs,10) || 0), j = a - (parseInt(c.as,10) || 0);
+  return (i < 0 || j < 0) ? 0 : poisson(lam(c), i) * poisson(lam(c), j);
+}
+function autoPick(){
+  const c = calc, hs = parseInt(c.hs,10) || 0, as = parseInt(c.as,10) || 0, old = {};
+  c.rows.forEach(r => { old[r.h + "-" + r.a] = r.odds; });
+  const all = [];
+  for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) all.push({h:hs+i, a:as+j, p:probOf(c, hs+i, as+j)});
+  all.sort((x,y) => y.p - x.p);
+  c.rows = all.slice(0, c.n).map(x => ({h:x.h, a:x.a, odds: old[x.h + "-" + x.a] || ""}));
+}
+
+function openCalc(id){
+  const m = state.matches.find(x => String(x.id) === String(id));
+  calc = {home: m ? m.home : "Your match", away: m ? m.away : "",
+          hs: m && m.hs != null ? m.hs : 0, as: m && m.as != null ? m.as : 0,
+          min: m ? (m.status === "PAUSED" ? 45 : (m.minute || 60)) : 60, stake: 1000, n: 4, rows: []};
+  autoPick(); drawCalc(); $("calc").hidden = false;
+}
+
+function drawCalc(){
+  const c = calc;
+  $("calc").innerHTML = '<div class="panel" role="dialog" aria-label="Stake splitter">' +
+    '<div class="ph"><h3>' + esc(c.home) + (c.away ? ' v ' + esc(c.away) : '') + '</h3><button class="x" data-close aria-label="Close">\u2715</button></div>' +
+    '<div class="g2"><label>Current score<div class="sp"><input class="in" id="c-hs" inputmode="numeric" value="' + esc(c.hs) + '"><span>-</span><input class="in" id="c-as" inputmode="numeric" value="' + esc(c.as) + '"></div></label>' +
+    '<label>Minute played<input class="in" id="c-min" inputmode="numeric" value="' + esc(c.min) + '"></label></div>' +
+    '<div class="g2" style="margin-top:10px"><label>Total to place (\u20A6)<input class="in" id="c-stake" inputmode="decimal" value="' + esc(c.stake) + '"></label>' +
+    '<div class="lbl">Auto-fill scores<div class="nb">' + [1,2,3,4,5].map(k => '<button class="nbtn" data-n="' + k + '" aria-pressed="' + (c.rows.length === k) + '">' + k + '</button>').join("") + '</div></div></div>' +
+    '<p class="hint">Tap a number to auto-fill that many likely scores. Then type over any score with your own prediction, or tap \u2715 to remove one. Add the live odds for each.</p>' +
+    '<div id="c-list"></div><div class="acts"><button class="btn" data-add>+ Add my own score</button></div><div id="c-res"></div></div>';
+  drawList(); calcResult();
+}
+
+function drawList(){
+  $("c-list").innerHTML = calc.rows.map((r,i) =>
+    '<div class="pick"><div class="ph2"><span class="sin"><input class="in sc2" data-i="' + i + '" data-f="h" inputmode="numeric" value="' + esc(r.h) + '"><span>-</span>' +
+    '<input class="in sc2" data-i="' + i + '" data-f="a" inputmode="numeric" value="' + esc(r.a) + '"></span>' +
+    '<span class="lk" id="p-' + i + '"></span><button class="x" data-del="' + i + '" aria-label="Remove score">\u2715</button></div>' +
+    '<div class="mm" id="m-' + i + '"></div>' +
+    '<div class="pg"><div><small>Put on this</small><b id="s-' + i + '">\u2014</b></div>' +
+    '<div><small>Live odds</small><input class="in" data-i="' + i + '" data-f="odds" inputmode="decimal" placeholder="e.g. 6.5" value="' + esc(r.odds) + '"></div>' +
+    '<div><small id="l-' + i + '">If it lands, you win</small><b id="w-' + i + '">\u2014</b></div></div></div>').join("");
+}
+
+function calcResult(){
+  const c = calc, total = num(c.stake), hs = parseInt(c.hs,10) || 0, as = parseInt(c.as,10) || 0;
+  const seen = {}, valid = [];
+  c.rows.forEach((r,i) => {
+    $("s-" + i).textContent = "\u2014"; const w = $("w-" + i); w.textContent = "\u2014"; w.className = "";
+    $("l-" + i).textContent = "If it lands, you win"; $("p-" + i).textContent = ""; $("m-" + i).textContent = "";
+    const h = parseInt(r.h,10), a = parseInt(r.a,10);
+    if (isNaN(h) || isNaN(a) || h < 0 || a < 0){ $("m-" + i).textContent = "Type the score you want to cover."; return; }
+    if (h < hs || a < as){ $("m-" + i).textContent = "Not possible: the match is already past this score."; return; }
+    const key = h + "-" + a;
+    if (seen[key]){ $("m-" + i).textContent = "You already have this score."; return; }
+    seen[key] = 1;
+    $("p-" + i).textContent = "about " + Math.max(1, Math.round(probOf(c, h, a) * 100)) + "% likely";
+    valid.push({i:i, h:h, a:a, o:num(r.odds)});
+  });
+  const cover = valid.reduce((t,x) => t + probOf(c, x.h, x.a), 0);
+  const miss = Math.max(0, 1 - cover);
+  const cov = '<p>Chance that one of these scores is the final score: <b>about ' + Math.round(cover * 100) + '%</b>. This is a rough estimate, not a promise.</p>';
+  if (!(total > 0) || !valid.length || !valid.every(x => x.o > 1)){
+    $("c-res").innerHTML = '<p class="hint">Type the live odds for all ' + valid.length + ' score' + (valid.length === 1 ? '' : 's') + ' and I will show how much to put on each.</p>' + (valid.length ? '<div class="sum">' + cov + '</div>' : '');
+    return;
+  }
+  const sum = valid.reduce((t,x) => t + 1 / x.o, 0);
+  const st = valid.map(x => Math.round(total * (1 / x.o) / sum));
+  const placed = st.reduce((t,s) => t + s, 0);
+  let minP = Infinity;
+  valid.forEach((x,k) => {
+    const pr = st[k] * x.o - placed; minP = Math.min(minP, pr);
+    $("s-" + x.i).textContent = money(st[k]);
+    const w = $("w-" + x.i); w.textContent = (pr >= 0 ? "+" : "\u2212") + money(Math.abs(pr)); w.className = pr > 0 ? "win" : "lose";
+    $("l-" + x.i).textContent = pr > 0 ? "If it lands, you win" : "If it lands, you lose";
+  });
+  const verdict = minP > 0
+    ? '<div class="flag ok"><b>\u2705 Profit possible</b>Whichever of these scores comes, you get back at least ' + money(placed + minP) + ' from the ' + money(placed) + ' you placed. That is a win of at least ' + money(minP) + '.</div>'
+    : '<div class="flag"><b>\uD83D\uDEA9 Red flag: you will not gain</b>With these odds, even if one of your scores comes, you only get back about ' + money(placed + minP) + ' from the ' + money(placed) + ' you placed. You lose about ' + money(-minP) + '. The odds add up to ' + sum.toFixed(2) + ' and must be under 1. Remove a score or wait for better odds.</div>';
+  $("c-res").innerHTML = '<div class="sum"><p>Total placed: <b>' + money(placed) + '</b></p>' + verdict + cov +
+    '<p class="warn">If the final score is anything else (about ' + Math.round(miss * 100) + '% chance by this estimate), you lose all ' + money(placed) + '. This method cannot remove that risk.</p></div>' +
+    '<details class="how"><summary>How this is calculated</summary>' +
+    '<p>1) Divide 1 by the odds of each score and add them up (' + sum.toFixed(4) + ' here). 2) Stake on a score = total \u00D7 (1 \u00F7 its odds) \u00F7 that sum. 3) If it lands you get stake \u00D7 odds back. 4) You win that minus everything placed (' + money(placed) + '). Stakes are rounded to whole naira.</p></details>';
+}
+
+document.addEventListener("input", e => {
+  if (!calc || !e.target.closest("#calc")) return;
+  const t = e.target;
+  if (t.id === "c-stake") calc.stake = t.value;
+  else if (t.id === "c-hs") calc.hs = t.value;
+  else if (t.id === "c-as") calc.as = t.value;
+  else if (t.id === "c-min") calc.min = t.value;
+  else if (t.dataset.f) calc.rows[+t.dataset.i][t.dataset.f] = t.value;
+  calcResult();
+});
+
+document.addEventListener("click", e => {
+  const el = e.target;
+  const open = el.closest("[data-calc]");
+  if (open){ openCalc(open.dataset.calc); return; }
+  if (!calc) return;
+  if (el.id === "calc" || el.closest("[data-close]")){ $("calc").hidden = true; return; }
+  const nb = el.closest("[data-n]"), del = el.closest("[data-del]");
+  if (nb){ calc.n = +nb.dataset.n; autoPick(); drawCalc(); }
+  else if (del){ calc.rows.splice(+del.dataset.del, 1); drawCalc(); }
+  else if (el.closest("[data-add]")){ calc.rows.push({h:"", a:"", odds:""}); drawCalc(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && calc) $("calc").hidden = true; });
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]"), l = e.target.closest("[data-league]");
+  if (t){ state.tab = t.dataset.tab; render(); }
+  if (l){ state.league = l.dataset.league; render(); }
+});
+
+load();
+if (CONFIG.API_URL) setInterval(load, CONFIG.REFRESH_MS);
+</script>
+</body>
+</html>
