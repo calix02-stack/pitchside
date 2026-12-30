@@ -576,7 +576,12 @@ document.addEventListener('focusin',function(e){if(e.target.tagName==='INPUT'){c
 document.addEventListener('focusout',function(){clearTimeout(typeT);typeT=setTimeout(function(){typing=false;fit()},400)});
 fit();
 window.addEventListener('resize',function(){fit();if(G)render()});
-if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+/* always run the newest upload */
+(function(){var tag='',done=false;
+function idle(){return !MP&&!(T&&T.online)&&!(T&&!T.over)&&$('home').hidden&&!$('menu').classList.contains('on')}
+function check(){if(document.hidden||location.protocol==='file:')return;fetch('index.html',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.headers.get('etag')||r.headers.get('last-modified')||'';if(!r.ok||!t)return;if(tag&&t!==tag&&idle()&&!done){done=true;location.reload()}else if(!tag)tag=t}).catch(function(){})}
+check();setInterval(check,60000);document.addEventListener('visibilitychange',check);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})})();
 if(!S.snd27){S.snd27=1;S.mus=true;S.sfx=true;save()}
 if(!S.wood){S.wood=1;S.bg=0;save()}applyBg();var rs=null;try{rs=JSON.parse(localStorage.getItem('whot-g')||'null')}catch(e){}
 if(rs&&rs.h&&!rs.over){G=rs;G.busy=false;G.think=false;G.deal=false;G.lcW=0;render()}else newGame();
