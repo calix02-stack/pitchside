@@ -1,48 +1,17 @@
 {
-  "name": "MyUTME",
-  "short_name": "MyUTME",
-  "description": "MyUTME is a free JAMB CBT practice app. Practice UTME past questions, topic drills and mock exams on your phone.",
-  "start_url": "/index.html",
-  "scope": "/",
-  "display": "standalone",
+  "id": "./index.html",
+  "name": "WHOT",
+  "short_name": "WHOT",
+  "description": "Classic WHOT card game with computer and online multiplayer.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
   "orientation": "portrait-primary",
-  "background_color": "#063B2B",
-  "theme_color": "#0F6B3F",
-  "capture_links": "none",
-  "launch_handler": {
-    "client_mode": "navigate-new"
-  },
+  "background_color": "#714422",
+  "theme_color": "#714422",
+  "categories": ["games", "entertainment"],
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-192-maskable.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "id": "/index.html",
-  "lang": "en-NG",
-  "dir": "ltr",
-  "categories": [
-    "education",
-    "productivity"
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
